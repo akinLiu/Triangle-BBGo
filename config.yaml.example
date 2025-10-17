@@ -1,0 +1,102 @@
+---
+# BBGO Configuration File for Triangle Arbitrage Strategy
+
+# 交易所会话配置
+sessions:
+  # Binance 配置示例
+  binance:
+    exchange: binance
+    envVarPrefix: binance  # 从环境变量读取: BINANCE_API_KEY, BINANCE_API_SECRET
+    
+    # 或者直接配置 (不推荐,建议使用环境变量)
+    # key: "your-api-key"
+    # secret: "your-api-secret"
+
+# 策略配置
+strategies:
+- on: binance  # 在哪个交易所运行
+  triangle:
+    # ==================== 交易对配置 ====================
+    # 配置所有要监控的交易对
+    # 系统会自动分析这些交易对的关系,构建可行的三角套利路径
+    symbols:
+      - BTCUSDT
+      - ETHUSDT
+      - ETHBTC
+      - BNBUSDT
+      - BNBBTC
+      - BNBETH
+      # 可以继续添加更多交易对
+      # - SOLUSDT
+      # - SOLBTC
+      # - ADAUSDT
+      # - ADABTC
+    
+    # ==================== 起始货币配置 ====================
+    # 指定从哪些货币开始寻找三角套利路径
+    # 通常选择稳定币或主流币作为起点
+    baseCurrencies:
+      - USDT
+      - BTC
+      # - ETH
+    
+    # ==================== 路径发现配置 ====================
+    pathDiscovery:
+      enabled: true           # 是否启用自动路径发现
+      minPathCount: 1         # 最少需要发现的有效路径数
+      maxPathCount: 10        # 最多监控的路径数(防止资源消耗过大)
+      scanInterval: "60s"     # 重新扫描路径的间隔(支持: s=秒, m=分钟, h=小时)
+    
+    # ==================== 交易参数 ====================
+    minProfitRate: 0.002      # 最小利润率阈值 (0.2%)
+                              # 只有净收益率超过此值才会执行套利
+    
+    maxAmountUsdt: 1000       # 单次最大交易金额(基于USDT等值)
+                              # 建议根据账户余额和风险承受能力设置
+    
+    feeRate: 0.001            # 手续费率 (0.1%)
+                              # 根据实际VIP等级调整
+                              # Binance VIP0: 0.1%, VIP1: 0.09%, etc.
+    
+    orderbookDepth: 5         # OrderBook订阅深度档位
+                              # 更大的深度可以更好地评估流动性,但会增加数据量
+    
+    executionTimeout: 3       # 订单执行超时时间(秒)
+                              # 单笔订单的最大等待时间
+
+# ==================== 环境变量配置建议 ====================
+# 在运行 BBGO 之前设置以下环境变量:
+#
+# export BINANCE_API_KEY="your-api-key"
+# export BINANCE_API_SECRET="your-api-secret"
+#
+# 然后运行:
+# bbgo run --config bbgo.yaml
+
+# ==================== 高级配置示例 ====================
+# 
+# 多交易所配置示例:
+# sessions:
+#   binance:
+#     exchange: binance
+#     envVarPrefix: binance
+#   
+#   ftx:
+#     exchange: ftx
+#     envVarPrefix: ftx
+#
+# strategies:
+# - on: binance
+#   triangle:
+#     # ... 配置
+# 
+# - on: ftx
+#   triangle:
+#     # ... 配置
+
+# ==================== 风险控制建议 ====================
+# 1. 首次运行建议设置较小的 maxAmountUsdt (如 100 USDT)
+# 2. 设置较高的 minProfitRate (如 0.5%) 确保有利可图
+# 3. 选择流动性充足的交易对
+# 4. 在测试网络先验证策略
+# 5. 监控策略运行日志和统计信息
